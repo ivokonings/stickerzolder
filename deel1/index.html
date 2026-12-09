@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stickerzolder</title>
+<meta name="claude:search" content="Online archive of a vintage Dutch sticker collection. Visitors see an evenly aligned, randomly ordered grid of stickers on a white page, each with a small grey caption, can switch to an alphabetical list, open each sticker full screen with previous, next and close controls, and read a short info text. Centered logo header with Instagram, Info and EN/NL links; similar to a photo archive or contact sheet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#fff;--fg:#4a2016;--muted:#8a6a5f;--line:#eadcd7;--card:#fff;--red:#e4161e;color-scheme:light}
+@font-face{font-family:"Alte Haas Grotesk";src:url("fonts/AlteHaasGrotesk.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Alte Haas Grotesk";src:url("fonts/AlteHaasGroteskBold.woff2") format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.45 "Alte Haas Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;margin:0;padding-block:max(28px,env(safe-area-inset-top,0px)) 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{text-align:center}
+h1{margin:0;font-size:0;line-height:0}
+.logo{display:block;width:clamp(150px,20vw,265px);margin:0 auto;color:var(--red)}
+.logo svg{display:block;width:100%;height:auto}
+.top{display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(24px,4vw,52px);margin-top:28px;font-weight:700}
+.top a,.top button{font-weight:700}
+a{color:var(--fg);text-decoration:none}
+button{font:inherit;letter-spacing:inherit;border:0;background:none;color:var(--fg);padding:0;cursor:pointer;border-radius:0}
+.lang{display:flex;gap:6px;color:var(--line)}
+.lang button[aria-pressed="false"]{color:var(--muted)}
+#about{max-width:60ch;margin:28px auto 0;text-align:center}
+#about p{margin:0}
+.bar{display:flex;justify-content:flex-end;gap:24px;margin:clamp(40px,8vw,120px) 0 28px}
+.bar button{color:var(--muted)}
+.bar button[aria-pressed="true"]{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.msg{color:var(--muted)}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:40px 20px}
+@media(max-width:1100px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:800px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}}
+.gt{display:block;width:100%;padding:0;cursor:zoom-in;text-align:center}
+.gt .box{position:relative;display:block;aspect-ratio:1/1}
+.gt .box img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
+.gt .c{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-size:12px;line-height:1.35;color:#767676}
+.gt:hover .box{opacity:.8}
+.tile{break-inside:avoid;margin:0 0 14px;display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;position:relative}
+.tile:hover{opacity:.8}
+.tile img{display:block;width:100%;height:auto}
+#list{display:none;border-top:1px solid var(--line)}
+#list.on{display:block}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 16px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:hover{background:var(--card)}
+.row img{width:72px;height:56px;object-fit:contain}
+.row b{font-weight:400;font-size:1.05rem;color:var(--red);display:block}
+.row .cap{color:var(--muted);font-size:.9rem;display:block}
+dialog{border:0;padding:0;margin:0;background:var(--bg);color:var(--fg);width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;--pt:clamp(56px,8vh,80px);--px:clamp(16px,6vw,96px)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#fff}
+.stage{position:relative;flex:1;min-height:0}
+.stage img{position:absolute;top:var(--pt);left:var(--px);width:calc(100% - 2 * var(--px));height:calc(100% - var(--pt) - 8px);object-fit:contain}
+.nav{display:flex;justify-content:center;gap:32px;padding:16px 16px max(24px,env(safe-area-inset-bottom,0px))}
+#x{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(18px,env(safe-area-inset-right,0px));font-size:30px;line-height:1;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><a class="logo" href="./" aria-label="Stickerzolder"><svg role="img" aria-hidden="true" focusable="false" viewBox="0 0 231 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 40.6019C0 38.2232 0.902264 37.8951 2.13262 37.8951H12.1396C13.4519 37.8951 13.9441 38.4693 13.9441 39.7816C13.9441 42.6525 15.3385 43.7188 17.3071 43.7188C19.2756 43.7188 20.7521 42.4064 20.7521 40.4378C20.7521 37.9771 19.3577 36.9928 17.3071 36.7468C6.06978 35.4344 0 30.677 0 18.6195C0 6.39787 6.72597 0 17.225 0C27.7241 0 34.6141 6.80799 34.6141 18.3734C34.6141 20.588 33.7939 20.9981 32.5635 20.9981H22.5566C21.2442 20.9981 20.7521 20.424 20.7521 19.1116C20.7521 16.6509 19.2756 15.4205 17.3071 15.4205C15.3385 15.4205 13.8621 16.7329 13.8621 18.7015C13.8621 21.1622 15.3385 22.1465 18.6194 22.4746C28.6264 23.4589 35.2703 29.2005 35.2703 40.4378C35.2703 52.6594 27.8882 59.0573 17.3891 59.0573C6.06978 59.0573 0 52.6594 0 40.6019Z" fill="currentColor"/>
+<path d="M44.1635 56.4325V18.6195C44.1635 17.3071 43.6714 16.8149 42.359 16.8149H37.2735C35.9611 16.8149 35.469 16.3228 35.469 15.0104V2.62477C35.469 1.31239 35.9611 0.820239 37.2735 0.820239H65.1617C66.474 0.820239 66.9662 1.31239 66.9662 2.62477V15.0104C66.9662 16.3228 66.474 16.8149 65.1617 16.8149H60.0762C58.7638 16.8149 58.2716 17.3071 58.2716 18.6195V56.4325C58.2716 57.7449 57.7795 58.237 56.4671 58.237H45.968C44.6557 58.237 44.1635 57.7449 44.1635 56.4325Z" fill="currentColor"/>
+<path d="M84.8333 2.70679V56.3505C84.8333 57.6629 84.3412 58.237 83.0288 58.237H71.2173C69.905 58.237 69.4128 57.6629 69.4128 56.3505V2.70679C69.4128 1.39441 69.905 0.820239 71.2173 0.820239H83.0288C84.3412 0.820239 84.8333 1.39441 84.8333 2.70679Z" fill="currentColor"/>
+<path d="M108.545 38.0591V36.0085C108.545 34.6962 109.037 34.204 110.35 34.204H120.849C122.161 34.204 122.653 34.6962 122.653 37.3209C122.653 48.6402 119.865 59.0573 105.756 59.0573C93.863 59.0573 88.1213 52.0852 88.1213 29.5286C88.1213 6.97204 93.863 0 105.756 0C119.865 0 122.653 11.2373 122.653 21.7364C122.653 24.3611 122.161 24.8533 120.849 24.8533H110.35C109.037 24.8533 108.545 24.3611 108.545 23.0487V20.9981C108.545 17.225 107.561 15.9947 106.085 15.9947C104.772 15.9947 103.952 17.061 103.542 19.0296C103.132 21.0802 102.804 24.2791 102.804 29.5286C102.804 34.7782 103.132 37.9771 103.542 40.0277C103.952 41.9963 104.772 43.0626 106.085 43.0626C107.561 43.0626 108.545 41.8322 108.545 38.0591Z" fill="currentColor"/>
+<path d="M162.237 58.237H151.82C149.851 58.237 149.195 57.9089 148.621 56.0224L143.372 38.7153C143.125 37.9771 142.797 37.731 142.387 37.731C141.977 37.731 141.649 37.9771 141.157 38.8794L140.419 40.2738C139.845 41.3401 139.598 41.9143 139.598 43.3087V56.4325C139.598 57.7449 139.106 58.237 137.794 58.237H127.295C125.982 58.237 125.49 57.7449 125.49 56.4325V2.70679C125.49 1.39441 125.982 0.820239 127.295 0.820239H137.794C139.106 0.820239 139.598 1.39441 139.598 2.70679V14.3542C139.598 15.1744 139.927 15.5846 140.419 15.5846C140.911 15.5846 141.321 15.1744 141.567 14.6823L147.637 3.11691C148.621 1.23036 149.277 0.820239 150.754 0.820239H162.319C163.878 0.820239 164.288 1.80453 163.549 3.19894L154.281 20.342C153.707 21.4083 153.461 22.0645 153.461 22.6386C153.461 23.1308 153.625 23.5409 153.871 24.3611L163.549 55.7763C163.714 56.2685 163.796 56.6786 163.796 57.0067C163.796 57.7449 163.385 58.237 162.237 58.237Z" fill="currentColor"/>
+<path d="M181.137 41.8322H187.863C189.175 41.8322 189.667 42.4064 189.667 43.7188V56.3505C189.667 57.6629 189.175 58.237 187.863 58.237H167.028C165.716 58.237 165.224 57.6629 165.224 56.3505V2.70679C165.224 1.39441 165.716 0.820239 167.028 0.820239H187.863C189.175 0.820239 189.667 1.39441 189.667 2.70679V15.3385C189.667 16.6509 189.175 17.225 187.863 17.225H181.137C179.824 17.225 179.332 17.7172 179.332 19.0296V20.424C179.332 21.7364 179.824 22.2285 181.137 22.2285H186.222C187.534 22.2285 188.027 22.8027 188.027 24.1151V34.9422C188.027 36.2546 187.534 36.8288 186.222 36.8288H181.137C179.824 36.8288 179.332 37.3209 179.332 38.6333V40.0277C179.332 41.3401 179.824 41.8322 181.137 41.8322Z" fill="currentColor"/>
+<path d="M223.348 32.3995L229.992 55.7763C230.32 56.9247 230.238 58.237 228.516 58.237H218.099C216.048 58.237 215.556 57.7449 215.064 55.6943L210.388 38.0591C210.224 37.3209 209.732 36.8288 209.24 36.8288C208.748 36.8288 208.174 37.1569 208.174 38.0591V56.4325C208.174 57.7449 207.682 58.237 206.369 58.237H195.788C194.476 58.237 193.984 57.7449 193.984 56.4325V2.62477C193.984 1.31239 194.476 0.820239 195.788 0.820239H207.518C219.739 0.820239 227.285 6.64395 227.285 18.7835C227.285 24.5252 225.481 27.8882 223.676 30.677C223.266 31.2511 223.184 31.7433 223.348 32.3995ZM209.076 23.3768H209.486C211.619 23.3768 213.259 22.0645 213.259 19.5217C213.259 17.061 211.619 15.6666 209.486 15.6666H209.076C207.764 15.6666 207.271 16.2408 207.271 17.5531V21.4903C207.271 22.8027 207.764 23.3768 209.076 23.3768Z" fill="currentColor"/>
+<path d="M44.1033 123.237H13.7544C12.6881 123.237 12.1959 122.827 12.1959 122.007C12.1959 121.679 12.36 121.186 12.524 120.776L26.3041 83.4554C26.4681 83.0453 26.7142 82.3891 26.7142 82.061C26.7142 81.3228 26.222 80.9947 25.1557 80.9947H15.723C14.4106 80.9947 13.9184 80.5025 13.9184 79.1902V67.6248C13.9184 66.3124 14.4106 65.8202 15.723 65.8202H46.482C47.5483 65.8202 48.0404 66.2304 48.0404 67.0506C48.0404 67.3787 47.8764 67.8708 47.7123 68.281L33.5222 105.602C33.3581 106.012 33.1121 106.668 33.1121 106.996C33.1121 107.735 33.6042 108.063 34.6705 108.063H44.1033C45.4157 108.063 45.9078 108.555 45.9078 109.867V121.433C45.9078 122.745 45.4157 123.237 44.1033 123.237Z" fill="currentColor"/>
+<path d="M65.5807 65C77.6383 65 83.2159 71.972 83.2159 94.5286C83.2159 117.085 77.6383 124.057 65.5807 124.057C53.5232 124.057 47.9456 117.085 47.9456 94.5286C47.9456 71.972 53.5232 65 65.5807 65ZM65.5807 107.57C67.7954 107.57 68.6977 105.766 68.6977 94.5286C68.6977 83.2914 67.7954 81.4868 65.5807 81.4868C63.3661 81.4868 62.4638 83.2914 62.4638 94.5286C62.4638 105.766 63.3661 107.57 65.5807 107.57Z" fill="currentColor"/>
+<path d="M103.249 106.094H109.565C110.877 106.094 111.369 106.586 111.369 107.899V121.433C111.369 122.745 110.877 123.237 109.565 123.237H88.3206C87.0082 123.237 86.5161 122.745 86.5161 121.433V67.6248C86.5161 66.3124 87.0082 65.8202 88.3206 65.8202H99.6399C100.952 65.8202 101.444 66.3124 101.444 67.6248V104.289C101.444 105.602 101.937 106.094 103.249 106.094Z" fill="currentColor"/>
+<path d="M128.169 123.237H116.439C115.127 123.237 114.635 122.745 114.635 121.433V67.6248C114.635 66.3124 115.127 65.8202 116.439 65.8202H128.169C140.473 65.8202 148.839 72.7923 148.839 94.5286C148.839 116.265 140.473 123.237 128.169 123.237ZM128.743 82.8812V106.176C128.743 107.488 129.481 107.899 130.302 107.899C132.188 107.899 134.157 106.668 134.157 94.5286C134.157 82.3891 132.188 81.1587 130.302 81.1587C129.481 81.1587 128.743 81.5688 128.743 82.8812Z" fill="currentColor"/>
+<path d="M168.038 106.832H174.764C176.077 106.832 176.569 107.406 176.569 108.719V121.35C176.569 122.663 176.077 123.237 174.764 123.237H153.93C152.618 123.237 152.126 122.663 152.126 121.35V67.7068C152.126 66.3944 152.618 65.8202 153.93 65.8202H174.764C176.077 65.8202 176.569 66.3944 176.569 67.7068V80.3385C176.569 81.6509 176.077 82.225 174.764 82.225H168.038C166.726 82.225 166.234 82.7172 166.234 84.0296V85.424C166.234 86.7364 166.726 87.2285 168.038 87.2285H173.124C174.436 87.2285 174.928 87.8027 174.928 89.1151V99.9422C174.928 101.255 174.436 101.829 173.124 101.829H168.038C166.726 101.829 166.234 102.321 166.234 103.633V105.028C166.234 106.34 166.726 106.832 168.038 106.832Z" fill="currentColor"/>
+<path d="M210.25 97.3995L216.894 120.776C217.222 121.925 217.14 123.237 215.417 123.237H205C202.95 123.237 202.458 122.745 201.966 120.694L197.29 103.059C197.126 102.321 196.634 101.829 196.142 101.829C195.65 101.829 195.076 102.157 195.076 103.059V121.433C195.076 122.745 194.583 123.237 193.271 123.237H182.69C181.378 123.237 180.885 122.745 180.885 121.433V67.6248C180.885 66.3124 181.378 65.8202 182.69 65.8202H194.419C206.641 65.8202 214.187 71.6439 214.187 83.7835C214.187 89.5252 212.383 92.8882 210.578 95.677C210.168 96.2511 210.086 96.7433 210.25 97.3995ZM195.978 88.3768H196.388C198.521 88.3768 200.161 87.0645 200.161 84.5217C200.161 82.061 198.521 80.6666 196.388 80.6666H195.978C194.665 80.6666 194.173 81.2408 194.173 82.5531V86.4903C194.173 87.8027 194.665 88.3768 195.978 88.3768Z" fill="currentColor"/>
+</svg></a></h1>
+  <nav class="top">
+    <a href="https://instagram.com/stickerzolder" target="_blank" rel="noopener">Instagram</a>
+    <button id="vabout" type="button" aria-pressed="false" data-t="info">Info</button>
+    <span class="lang"><button id="len" type="button" aria-pressed="true">EN</button>|<button id="lnl" type="button" aria-pressed="false">NL</button></span>
+  </nav>
+  <section id="about" hidden><p data-t="about"></p></section>
+</header>
+<div class="bar">
+  <button id="vgrid" type="button" aria-pressed="true">Grid</button>
+  <button id="vlist" type="button" aria-pressed="false" data-t="list">List</button>
+</div>
+<main>
+  <p class="msg" id="msg" hidden></p>
+  <div id="grid"></div>
+  <div id="list"></div>
+</main>
+
+<dialog id="dlg" aria-label="Sticker">
+  <button id="x" type="button" aria-label="Close">&times;</button>
+  <div class="stage" id="stage"><img id="lbimg" alt=""></div>
+  <div class="nav">
+    <button id="prev" type="button" data-t="prev"></button>
+    <button id="next" type="button" data-t="next"></button>
+    <button id="close" type="button" data-t="close"></button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var T={
+    en:{info:"Info",list:"List",about:"Stickerzolder is an archive of old Dutch stickers. They come from a shoebox and are added to this page over time. New stickers also appear on Instagram.",prev:"Previous",next:"Next",share:"Share",close:"Close",more:"More stickers",copied:"Link copied",copy:"Copy: ",err:"stickers.json not found. Open the site through a server, not directly as a file."},
+    nl:{info:"Info",list:"Lijst",about:"Stickerzolder is een archief van oude Nederlandse stickers. Ze komen uit een schoenendoos en worden gaandeweg aan deze pagina toegevoegd. Nieuwe stickers verschijnen ook op Instagram.",prev:"Vorige",next:"Volgende",share:"Delen",close:"Sluiten",more:"Meer stickers",copied:"Link gekopieerd",copy:"Kopieer: ",err:"stickers.json niet gevonden. Open de site via een server, niet direct als bestand."}
+  };
+  var all=[],mode="grid",cur=0,lang="en";
+  var $=function(i){return document.getElementById(i)};
+  var grid=$("grid"),list=$("list"),dlg=$("dlg");
+  try{var m=localStorage.getItem("sz-mode");if(m==="list"||m==="grid")mode=m}catch(e){}
+  try{var l=localStorage.getItem("sz-lang");if(l==="nl"||l==="en")lang=l}catch(e){}
+
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+  /* one random order per visit: stays the same while sticker views open and close */
+  function order(d){
+    var map={};d.forEach(function(s){map[s.id]=s});
+    try{
+      var o=JSON.parse(sessionStorage.getItem("sz-order")||"null");
+      if(o&&o.length===d.length&&o.every(function(id){return map[id]}))return o.map(function(id){return map[id]});
+    }catch(e){}
+    var r=shuffle(d);
+    try{sessionStorage.setItem("sz-order",JSON.stringify(r.map(function(s){return s.id})))}catch(e){}
+    return r;
+  }
+
+  function applyLang(){
+    document.documentElement.lang=lang;
+    document.querySelectorAll("[data-t]").forEach(function(n){n.textContent=T[lang][n.getAttribute("data-t")]});
+    $("len").setAttribute("aria-pressed",lang==="en");
+    $("lnl").setAttribute("aria-pressed",lang==="nl");
+  }
+  function setLang(l){lang=l;try{localStorage.setItem("sz-lang",l)}catch(e){}applyLang()}
+
+  function render(){
+    grid.textContent="";list.textContent="";
+    all.forEach(function(s,i){
+      var b=el("button","gt");b.type="button";
+      var bx=el("span","box");
+      var im=el("img");im.src=s.img;im.alt="";im.loading="lazy";
+      bx.appendChild(im);b.appendChild(bx);b.appendChild(el("span","c",s.title));
+      b.onclick=function(){open(i)};grid.appendChild(b);
+    });
+    all.map(function(s,i){return[s,i]}).sort(function(a,b){return a[0].title.localeCompare(b[0].title,"nl",{numeric:true})}).forEach(function(p){
+      var s=p[0],i=p[1];
+      var r=el("button","row");r.type="button";
+      var im=el("img");im.src=s.img;im.alt="";im.loading="lazy";
+      var d=el("div");
+      d.appendChild(el("b",null,s.title));
+      if(s.caption)d.appendChild(el("span","cap",s.caption));
+      r.appendChild(im);r.appendChild(d);r.onclick=function(){open(i)};list.appendChild(r);
+    });
+    setMode(mode,true);
+  }
+  function setMode(m,skip){
+    mode=m;
+    grid.hidden=m!=="grid";
+    list.className=m==="list"?"on":"";
+    $("vgrid").setAttribute("aria-pressed",m==="grid");
+    $("vlist").setAttribute("aria-pressed",m==="list");
+    if(!skip){try{localStorage.setItem("sz-mode",m)}catch(e){}}
+  }
+  function open(i){
+    cur=i;var s=all[i];
+    $("lbimg").src=s.img;$("lbimg").alt=s.title;
+    if(!dlg.open){if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")}
+  }
+  /* a shared link (#id) opens that sticker on arrival; the address bar is never changed afterwards */
+  function openFromHash(){
+    var h=location.hash.slice(1);if(!h)return;
+    for(var k=0;k<all.length;k++){if(all[k].id===h){open(k);return}}
+  }
+  /* next = a random sticker, previous = back through the ones just seen */
+  var hist=[];
+  function rnd(){var k;do{k=Math.floor(Math.random()*all.length)}while(k===cur&&all.length>1);return k}
+  function step(d){
+    if(d>0){hist.push(cur);if(hist.length>50)hist.shift();open(rnd())}
+    else{open(hist.length?hist.pop():rnd())}
+  }
+  dlg.addEventListener("close",function(){hist=[]});
+  $("prev").onclick=function(){step(-1)};
+  $("next").onclick=function(){step(1)};
+  $("close").onclick=function(){dlg.close()};
+  $("x").onclick=function(){dlg.close()};
+  $("stage").addEventListener("click",function(e){if(e.target===this)dlg.close()});
+  document.addEventListener("keydown",function(e){
+    if(!dlg.open)return;
+    if(e.key==="ArrowRight")step(1);
+    if(e.key==="ArrowLeft")step(-1);
+  });
+  $("vabout").onclick=function(){var a=$("about"),o=a.hidden;a.hidden=!o;this.setAttribute("aria-pressed",o)};
+  $("vgrid").onclick=function(){setMode("grid")};
+  $("vlist").onclick=function(){setMode("list")};
+  $("len").onclick=function(){setLang("en")};
+  $("lnl").onclick=function(){setLang("nl")};
+
+  applyLang();
+  fetch("stickers.json").then(function(r){return r.json()}).then(function(d){
+    all=order(d);render();openFromHash();
+  }).catch(function(){
+    var m=$("msg");m.textContent=T[lang].err;m.hidden=false;
+  });
+})();
+</script>
+</body>
+</html>
